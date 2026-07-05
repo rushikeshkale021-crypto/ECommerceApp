@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Orders</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f4f4;
+            text-align: center;
+        }
+
+        h2 {
+            margin-top: 20px;
+        }
+
+        .order-box {
+            background: white;
+            width: 300px;
+            margin: 10px auto;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 8px gray;
+        }
+
+        p {
+            margin: 5px 0;
+        }
+
+        button {
+            padding: 8px 15px;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+    </style>
+
+</head>
+<body>
+
+    <h2>📦 My Orders</h2>
+
+    <div id="orders"></div>
+
+    <a href="home.html">
+        <button>🏠 Back to Home</button>
+    </a>
+
+    <script>
+        function loadOrders() {
+
+            const user_id = 1; // temporary user id
+
+            fetch(`http://localhost:5001/orders/${user_id}`)
+            .then(res => res.json())
+            .then(data => {
+
+                let html = "";
+
+                if (data.length === 0) {
+                    html = "<p>No orders found.</p>";
+                } else {
+
+                    data.forEach(order => {
+                        html += `
+                            <div class="order-box">
+                                <h3>${order.name}</h3>
+                                <p>💰 Price: ₹${order.price}</p>
+                                <p>📦 Quantity: ${order.quantity}</p>
+                            </div>
+                        `;
+                    });
+
+                }
+
+                document.getElementById("orders").innerHTML = html;
+
+            })
+            .catch(err => {
+                console.log(err);
+                document.getElementById("orders").innerHTML = "<p>Error loading orders</p>";
+            });
+
+        }
+
+        loadOrders();
+    </script>
+
+</body>
+</html>

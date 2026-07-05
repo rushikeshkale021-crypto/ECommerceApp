@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Cart Page</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f4f4;
+            text-align: center;
+        }
+
+        .item {
+            background: white;
+            padding: 10px;
+            margin: 10px auto;
+            width: 300px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 8px gray;
+        }
+
+        button {
+            margin: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>🛒 My Cart</h2>
+
+    <div id="cartItems"></div>
+
+    <button onclick="checkout()">Checkout</button>
+
+    <script>
+        const user_id = 1;
+
+        function loadCart() {
+
+            fetch(`http://localhost:5001/cart/${user_id}`)
+            .then(res => res.json())
+            .then(data => {
+
+                let html = "";
+
+                data.forEach(item => {
+
+                    html += `
+                        <div class="item">
+                            <h3>${item.name}</h3>
+                            <p>₹${item.price}</p>
+                            <p>Quantity: ${item.quantity}</p>
+
+                            <button onclick="increase(${item.id})">+</button>
+                            <button onclick="decrease(${item.id})">-</button>
+                            <button onclick="removeItem(${item.id})">Remove</button>
+                        </div>
+                    `;
+                });
+
+                document.getElementById("cartItems").innerHTML = html;
+
+            });
+
+        }
+
+        function increase(id) {
+            fetch(`http://localhost:5001/cart/increase/${id}`, {
+                method: "PUT"
+            }).then(() => loadCart());
+        }
+
+        function decrease(id) {
+            fetch(`http://localhost:5001/cart/decrease/${id}`, {
+                method: "PUT"
+            }).then(() => loadCart());
+        }
+
+        function removeItem(id) {
+            fetch(`http://localhost:5001/cart/remove/${id}`, {
+                method: "DELETE"
+            }).then(() => loadCart());
+        }
+
+        function checkout() {
+            fetch("http://localhost:5001/checkout", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ user_id })
+            })
+            .then(res => res.text())
+            .then(msg => {
+                alert(msg);
+                loadCart();
+            });
+        }
+
+        loadCart();
+    </script>
+
+</body>
+</html>
